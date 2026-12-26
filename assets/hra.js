@@ -9,15 +9,25 @@
 
   let faze = 'uvod';       // uvod | hra | nacapani | vysledek | vyhra
   let stoji = false;       // pauza
-  let hra = null, cislNoc = 0;
+  let hra = null;
+  /* postup, rekordy a nastavení; bez úložiště se hraje dál, jen se nic nepamatuje */
+  const KLIC = 'segra-jde';
+  const ulozeno = { odemceno: 0, rekordy: {}, zvyky: undefined, vlnky: true, umi: [] };
+  try { const u = JSON.parse(localStorage.getItem(KLIC)); if (u && typeof u === 'object') Object.assign(ulozeno, u); } catch { /* soukromý režim */ }
+  function uloz() { try { localStorage.setItem(KLIC, JSON.stringify(ulozeno)); } catch { /* soukromý režim */ } }
+  const posledniNoc = CONFIG.noci.length - 1;
+  ulozeno.odemceno = Math.max(0, Math.min(posledniNoc, ulozeno.odemceno | 0));
+  let cislNoc = ulozeno.odemceno;
   let cte = 0;             // kolik událostí logiky už je zpracováno
   let cas = 0, odNacapani = 0, posledniLok = 0, vyprask = false;
   let dopito = 0;          // celých piv v téhle noci
-  let vlnky = true;
-  let napovedaHotova = false, radaDo = 0;
+  let vlnky = ulozeno.vlnky;
+  let napovedaHotova = ulozeno.umi.includes('zaklad'), radaDo = 0;
+  function umi(co) { if (!ulozeno.umi.includes(co)) { ulozeno.umi.push(co); uloz(); } }
   let prace = 'notebook';
   // vyhlazené hodnoty pro obraz
-  const obr = { L: novaKridla(), P: novaKridla(), pije: 0, praceK: 0, blizkost: 0, tma: 0 };
+  let obr = novyObraz();
+  function novyObraz() { return { L: novaKridla(), P: novaKridla(), pije: 0, praceK: 0, blizkost: 0 }; }
   function novaKridla() { return { otevreno: 0, klika: 0, stin: 0, oci: 0, pohled: 0, vicka: 1, postava: false }; }
 
   /* ---------- texty ---------- */
@@ -35,9 +45,27 @@
   $('znovuVyhra').textContent = T.vyhra.znovu;
   $('pauza').querySelector('h2').textContent = T.pauza.nadpis;
   $('pauza').querySelector('p').textContent = T.pauza.text;
+  for (const b of document.querySelectorAll('.zpet')) { b.textContent = T.zpet; b.addEventListener('click', doMenu); }
+  $('noci').setAttribute('aria-label', T.vyberNoc);
+  $('vlnka').checked = vlnky;
   $('pauzaTl').setAttribute('aria-label', T.pauzaTlacitko);
   Scena.nastavNapoj(CONFIG.napoj);
 
+  function ukazNoci() {
+    $('noci').replaceChildren(...CONFIG.noci.map((n, i) => {
+      const b = document.createElement('button'), t = T.noci[n.id];
+      b.type = 'button'; b.textContent = t.zkratka; b.disabled = i > ulozeno.odemceno;
+      b.setAttribute('aria-label', b.disabled ? `${t.nadpis}, ${T.zamceno}` : t.nadpis);
+      b.setAttribute('aria-pressed', i === cislNoc);
+      b.addEventListener('click', () => { cislNoc = i; ukazNoci(); });
+      return b;
+    }));
+  }
+  function doMenu() {
+    Zvuk.zmlkni(); Zvuk.umlc();
+    hra = null; pustVse(); zvi(null); pauza(false); $('hlaska').classList.remove('je');
+    obr = novyObraz(); ukazNoci(); nastavFazi('uvod');
+  }
   function nastavFazi(f) { faze = f; koren.dataset.faze = f; }
   function rada(text, doba = 0) {
     if (text) $('napoveda').textContent = text;
@@ -49,16 +77,17 @@
   function zacniNoc(n = cislNoc) {
     cislNoc = n;
     const noc = CONFIG.noci[n];
-    Zvuk.odemkni(); Zvuk.zmlkni(); Zvuk.obnov(); Zvuk.zastavPozadi(); Zvuk.spustPozadi(); Zvuk.plechovka();
-    hra = vytvorHru(CONFIG, noc);
+    Zvuk.odemkni(); Zvuk.zmlkni(); Zvuk.obnov(); Zvuk.zastavPozadi(); Zvuk.spustPozadi(noc.proud); Zvuk.plechovka();
+    hra = vytvorHru(CONFIG, noc, Math.random, ulozeno.zvyky);
+    $('tlPivo').querySelector('.krk').hidden = !noc.krknuti;
     cte = 0; posledniLok = 0;
-    Object.assign(obr, { L: novaKridla(), P: novaKridla(), pije: 0, praceK: 0, blizkost: 0, tma: 0 });
+    obr = novyObraz();
     $('noc').textContent = T.noci[noc.id].nadpis;
     $('zasoba').replaceChildren(...Array.from({ length: noc.piva }, () => document.createElement('i')));
     dopito = 0; ukazZasobu();
     $('hlaska').classList.remove('je');
     pustVse(); pauza(false); nastavFazi('hra');
-    if (noc.napoveda && !napovedaHotova) { rada(dosad(T.napoveda.pij)); zvi('pivo'); } else { rada(''); zvi(null); }
+    if (noc.napoveda && !napovedaHotova) { rada(dosad(T.napoveda.pij)); zvi('pivo'); } else { rada(T.noci[noc.id].uvod || '', 4.5); zvi(null); }
   }
   function ukazZasobu() {
     [...$('zasoba').children].forEach((el, i) => el.classList.toggle('prazdna', i >= hra.piva - dopito));
@@ -78,9 +107,13 @@
       case 'otevreni': Zvuk.vrzani(u.strana, true); if (uci) rada(N.drz); break;
       case 'zavreni':
         Zvuk.vrzani(u.strana, false);
-        if (uci) { rada(N.pryc, 2.5); zvi(null); napovedaHotova = true; }
+        if (uci) { rada(N.pryc, 2.5); zvi(null); napovedaHotova = true; umi('zaklad'); }
         break;
-      case 'zacatekPrace': prace = nahodny(Scena.prace.filter(p => p !== prace)); if (!uci) rada(T.prace[prace], 1.4); break;
+      case 'zacatekPrace': prace = nahodny(Scena.prace.filter(p => p !== prace)); if (!uci && cas > radaDo - .1) rada(T.prace[prace], 1.4); break;
+      case 'zastavila': Zvuk.zastaveni(u.strana); Scena.vlna(u.strana === 'L' ? -1 : 1, .8); break;
+      case 'krknuti': Zvuk.krknuti(); rada(T.udalosti.krknuti, 1.6); if (navigator.vibrate) navigator.vibrate(60); break;
+      case 'vycerpan': rada(T.udalosti.vycerpan, 1.6); if (navigator.vibrate) navigator.vibrate([30, 40, 30]); break;
+      case 'volani': Zvuk.zavolej(T.volaniNahlas); rada(T.udalosti.volani, 2); break;
       case 'nacapan': nacapan(u); break;
       case 'vyhra': vyhra(); break;
     }
@@ -100,9 +133,18 @@
     }));
     $('proc').textContent = [
       u.strana === 'L' ? V.proc.zleva : V.proc.zprava,
-      V.proc.kroky.replace('{s}', cislo(p.klika - p.krokyOd)),
-      { pije: V.proc.pil, valise: V.proc.valel, prechod: V.proc.pozde }[u.rezim],
-    ].join(' ');
+      p.druhy ? V.proc.navrat
+        : p.finta === 'ticho' ? `${V.proc.kroky.split(',')[0].replace('{s}', cislo(p.krokyDo - p.krokyOd))}. ${V.proc.ticho.replace('{s}', cislo(p.klika - p.krokyDo))}`
+          : V.proc.kroky.replace('{s}', cislo(p.klika - p.krokyOd)),
+      { pije: V.proc.pil, valise: V.proc.valel, prechod: V.proc.pozde, vycerpan: V.proc.vycerpan }[u.rezim],
+      cehoSiVsimla(),
+    ].filter(Boolean).join(' ');
+    ulozeno.zvyky = hra.zvyky; uloz();
+  }
+  function cehoSiVsimla() { // jen noc, ve které podle zvyků opravdu hraje
+    if (!CONFIG.noci[cislNoc].ucise) return '';
+    const z = hra.zvyky, [co, sila] = [['brzyPije', z.brzyPije], ['brzySchova', z.brzySchova], ['pozdeSchova', 1 - z.brzySchova]].sort((a, b) => b[1] - a[1])[0];
+    return sila > .75 ? T.zvyky[co] : '';
   }
   function posunNacapani(dt) {
     const N = CONFIG.nacapani, pred = odNacapani; odNacapani += dt;
@@ -117,10 +159,14 @@
   }
   function vyhra() {
     nastavFazi('vyhra'); pustVse(); zvi(null); Zvuk.vydech(); Zvuk.zastavPozadi();
-    const t = T.noci[CONFIG.noci[cislNoc].id];
+    const id = CONFIG.noci[cislNoc].id, t = T.noci[id], s = Math.round(hra.cas), drive = ulozeno.rekordy[id], dalsi = cislNoc < posledniNoc;
+    if (!drive || s < drive) ulozeno.rekordy[id] = s;
+    ulozeno.odemceno = Math.max(ulozeno.odemceno, Math.min(posledniNoc, cislNoc + 1));
+    ulozeno.zvyky = hra.zvyky; uloz();
     $('vyhra').querySelector('h2').textContent = t.vyhra;
     $('dovetek').textContent = t.dovetek;
-    $('casVyhry').textContent = T.vyhra.cas.replace('{s}', Math.round(hra.cas));
+    $('casVyhry').textContent = (!drive ? T.vyhra.cas : s < drive ? T.vyhra.rekord : T.vyhra.nejlepsi).replace('{s}', s).replace('{r}', drive);
+    $('dal').hidden = !dalsi; $('dal').textContent = t.dal || '';
   }
 
   /* ---------- pauza ---------- */
@@ -165,10 +211,11 @@
   addEventListener('keyup', e => { if (klavesa[e.code]) uvolni(klavesa[e.code], e.code); });
   for (const typ of ['contextmenu', 'selectstart', 'gesturestart', 'dblclick']) document.addEventListener(typ, e => e.preventDefault());
 
-  $('start').addEventListener('click', () => zacniNoc(0));
+  $('start').addEventListener('click', () => zacniNoc());
+  $('dal').addEventListener('click', () => zacniNoc(cislNoc + 1));
   $('znovu').addEventListener('click', () => zacniNoc());
   $('znovuVyhra').addEventListener('click', () => zacniNoc());
-  $('vlnka').addEventListener('change', e => { vlnky = e.target.checked; });
+  $('vlnka').addEventListener('change', e => { vlnky = ulozeno.vlnky = e.target.checked; uloz(); });
   koren.addEventListener('pointerdown', () => { // netrpělivý hráč může seřvání přeskočit
     if (faze === 'nacapani' && odNacapani > CONFIG.nacapani.ticho + CONFIG.nacapani.preskocitPo) nastavFazi('vysledek');
   });
@@ -189,7 +236,7 @@
       d.otevreno += ((otevrene ? 1 : 0) - d.otevreno) * k(dt, otevrene ? 11 : 9);
       if (d.otevreno < .01) { d.otevreno = 0; if (!otevrene) d.postava = false; }
       d.klika += ((moje && stav === 'KLIKA' && s.t < .45 ? 1 : 0) - d.klika) * k(dt, 28);
-      d.stin += ((moje && (stav === 'KLIKA' || (stav === 'BLIZI_SE' && s.ujeto > s.delka * .72)) ? 1 : 0) - d.stin) * k(dt, 12);
+      d.stin += ((moje && (stav === 'KLIKA' || stav === 'ZA_DVERMI' || (stav === 'VRACI_SE' && s.t > .8) || (stav === 'BLIZI_SE' && s.ujeto > s.delka * .72)) ? 1 : 0) - d.stin) * k(dt, 12);
       d.oci += ((otevrene ? 1 : 0) - d.oci) * k(dt, 14);
       d.vicka = 1; d.pohled = otevrene ? Math.sin(s.t * 2.4) : 0;
     }
@@ -198,7 +245,13 @@
     obr.praceK += ((faze === 'hra' && (m === 'dela' || m === 'prechod') ? 1 : 0) - obr.praceK) * k(dt, 13);
     for (const x of ['pije', 'praceK']) if (obr[x] < .005) obr[x] = 0;
     obr.blizkost += ((faze === 'hra' ? hra.blizkost() : 0) - obr.blizkost) * k(dt, 4);
-    if (hra) $('tlPivo').firstElementChild.style.transform = `scaleY(${zbyva()})`;
+    if (!hra) return;
+    const krk = $('tlPivo').querySelector('.krk');
+    $('tlPivo').firstElementChild.style.transform = `scaleY(${zbyva()})`;
+    krk.firstElementChild.style.transform = `scaleX(${hra.milda.krk})`;
+    krk.classList.toggle('pozor', hra.milda.krk > .7);
+    $('tlDelam').firstElementChild.style.transform = `scaleY(${hra.milda.vydrz / CONFIG.vydrz.max})`;
+    $('tlDelam').classList.toggle('vycerpan', hra.milda.vycerpan);
   }
   // kolik zbývá v právě otevřeném pivu
   const zbyva = () => !hra ? 1 : hra.vypito >= hra.piva ? 0 : 1 - hra.vypito % 1;
@@ -207,7 +260,7 @@
     if ((faze === 'nacapani' || faze === 'vysledek') && vyprask) return Scena.nacapani(odNacapani - CONFIG.nacapani.ticho, klid);
     Scena.pokoj({
       t: cas, blizkost: obr.blizkost, dvere: obr, pije: obr.pije, prace, praceK: obr.praceK, zbyva: zbyva(), vlnky,
-      tma: faze === 'nacapani' ? .88 : 0,
+      tma: faze === 'nacapani' ? .88 : 0, proud: !hra || CONFIG.noci[cislNoc].proud,
     }, dt);
   }
 
@@ -224,8 +277,10 @@
     for (const [id, u] of Object.entries(CONFIG.mapa.uzly)) dej(u.x, u.y, { loznice: 'L', koupelna: 'K', chodba: 'C', kuchyn: 'Y', dvereL: '|', dvereP: '|' }[id]);
     dej(0, 0, 'M'); dej(p.x, p.y, '@');
     el.firstChild.textContent = m.map(r => r.join('')).join('\n') +
-      `\n@ ${s.stav} ${s.strana || ''} ${s.do ? s.z + '>' + s.do : s.uzel}\nt ${s.t.toFixed(1)}  cas ${hra.cas.toFixed(1)}  kontrol ${hra.kontrol}\nMilda ${hra.milda.rezim}  vypito ${hra.vypito.toFixed(2)}/${hra.piva}`;
+      `\n@ ${s.stav} ${s.strana || ''} ${s.do ? s.z + '>' + s.do : s.uzel}\nt ${s.t.toFixed(1)}  cas ${hra.cas.toFixed(1)}  kontrol ${hra.kontrol}  ${s.finta || '-'}${s.podezreni ? ' !' : ''}\nzvyky pije ${hra.zvyky.brzyPije.toFixed(2)} schova ${hra.zvyky.brzySchova.toFixed(2)}\nMilda ${hra.milda.rezim}  vypito ${hra.vypito.toFixed(2)}/${hra.piva}`;
   }
+
+  ukazNoci();
 
   /* ---------- smyčka ---------- */
   function velikost() { const r = koren.getBoundingClientRect(); Scena.velikost($('platno'), r.width, r.height, Math.min(devicePixelRatio || 1, 2)); }
@@ -243,6 +298,7 @@
       while (cte < hra.udalosti.length && faze === 'hra') zpracuj(hra.udalosti[cte++]);
       if (faze === 'hra') {
         if (Math.floor(hra.vypito) > dopito) { dopito = Math.floor(hra.vypito); ukazZasobu(); Zvuk.plechovka(); posledniLok = .6; }
+        if (hra.milda.vydrz < 45 && !ulozeno.umi.includes('vydrz')) { umi('vydrz'); rada(T.napoveda.vydrz, 2.5); }
         Zvuk.tikej(dt, hra.blizkost());
         if (hra.milda.rezim === 'pije') { if ((posledniLok -= dt) <= 0) { posledniLok = .55; Zvuk.lok(); } } else posledniLok = .12;
       }

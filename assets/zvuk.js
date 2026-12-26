@@ -100,7 +100,23 @@
     if (!nahoru) { ton(p, { f: 130, f2: 50, t: t + doba, hl: 0.9, doba: 0.18 }); sumeni(p, { filtr: 'lowpass', f: 900, t: t + doba, hl: 0.5, doba: 0.09 }); }
   }
 
+  function zastaveni(s) { // šoupnutí pantofle: zastavila se
+    if (!ctx) return;
+    const p = uDveri(s), t = ted();
+    sumeni(p, { f: 1500, f2: 500, q: 1.1, t, nabeh: 0.03, hl: 0.75, doba: 0.2 });
+    ton(p, { f: 95, f2: 55, t: t + 0.05, hl: 0.5, doba: 0.1 });
+  }
+
   /* ---------- Milda ---------- */
+  function krknuti() {
+    if (!ctx) return;
+    const t = ted(), doba = 0.75, o = ctx.createOscillator(), l = ctx.createOscillator(), lg = ctx.createGain(), f = ctx.createBiquadFilter(), a = ctx.createGain(), b = ctx.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(82, t); o.frequency.linearRampToValueAtTime(112, t + 0.2); o.frequency.linearRampToValueAtTime(58, t + doba);
+    l.type = 'square'; l.frequency.setValueAtTime(31, t); l.frequency.linearRampToValueAtTime(19, t + doba); lg.gain.value = 0.45; b.gain.value = 0.55; l.connect(lg).connect(b.gain); // drnčení
+    f.type = 'lowpass'; f.Q.value = 5; f.frequency.setValueAtTime(420, t); f.frequency.linearRampToValueAtTime(950, t + 0.25); f.frequency.linearRampToValueAtTime(330, t + doba);
+    a.gain.setValueAtTime(0.0001, t); a.gain.linearRampToValueAtTime(0.6, t + 0.05); a.gain.setValueAtTime(0.6, t + 0.45); a.gain.linearRampToValueAtTime(0.0001, t + doba);
+    o.connect(f).connect(b).connect(a).connect(hra); o.start(t); l.start(t); o.stop(t + doba); l.stop(t + doba);
+  }
   function plechovka() {
     if (!ctx) return;
     const t = ted();
@@ -123,9 +139,10 @@
   }
 
   /* ---------- pozadí: televize, hodiny, srdce ---------- */
-  function spustPozadi() {
+  function spustPozadi(proud = true) {
     if (!ctx || smycky) return;
     const a = ctx.createGain(); a.gain.value = 1; a.connect(hra);
+    if (!proud) { smycky = { uzly: [], a, tik: 0, tikNahoru: false, srdce: 0.4 }; return; } // bez televize
     const bzuk = ctx.createOscillator(), bg = ctx.createGain();
     bzuk.type = 'sawtooth'; bzuk.frequency.value = 50; bg.gain.value = 0.012; bzuk.connect(bg).connect(a); bzuk.start();
     const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), sg = ctx.createGain(), l = ctx.createOscillator(), lg = ctx.createGain();
@@ -187,13 +204,13 @@
     if (nahravkaOk) { nahravka.currentTime = 0; nahravka.play().catch(() => mluv(text)); return; }
     mluv(text);
   }
-  function mluv(text) {
+  function mluv(text, hlasitost = 1) {
     if (!g.speechSynthesis) return;
     const hlas = speechSynthesis.getVoices().find(v => /^cs\b|^cs[-_]/i.test(v.lang));
     if (!hlas) return; // bez českého hlasu jen text
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.voice = hlas; u.lang = 'cs-CZ'; u.rate = 1.1; u.pitch = 1.35; u.volume = 1;
+    u.voice = hlas; u.lang = 'cs-CZ'; u.rate = 1.1; u.pitch = 1.35; u.volume = hlasitost;
     speechSynthesis.speak(u);
   }
   function zmlkni() {
@@ -203,7 +220,9 @@
 
   g.Zvuk = {
     odemkni, krok, klika, vrzani, plechovka, lok, vydech, spustPozadi, zastavPozadi, tikej,
-    umlc, obnov, leknuti, rekni, zmlkni,
+    umlc, obnov, leknuti, rekni, zastaveni, krknuti,
+    zavolej: text => { if (ctx) mluv(text, 0.3); }, // z dálky, potichu
+    zmlkni,
     uspi: () => { if (ctx) ctx.suspend(); }, probud: () => { if (ctx) ctx.resume(); },
   };
 })(globalThis);

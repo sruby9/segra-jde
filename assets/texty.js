@@ -9,8 +9,20 @@
     vlnka: 'Ukazovat kroky i na okraji obrazu',
     delam: 'DĚLÁM',
 
+    vyberNoc: 'Vyber noc',
+    zamceno: 'zatím zamčeno',
+    zpet: 'Výběr noci',
+
     noci: {
-      patek: { nadpis: 'Pátek', vyhra: 'Přežil jsi pátek.', dovetek: 'Zítra je sobota. Segra má volno.' },
+      patek:   { nadpis: 'Pátek',   zkratka: 'Pá', vyhra: 'Přežil jsi pátek.',   dovetek: 'Zítra je sobota. Segra má volno.', dal: 'Dál na sobotu' },
+      sobota:  { nadpis: 'Sobota',  zkratka: 'So', vyhra: 'Přežil jsi sobotu.',  dovetek: 'Zítra je neděle. Segra má podezření.', dal: 'Dál na neděli',
+        uvod: 'Nepij dlouho v kuse, krkneš si. A ne vždycky otevře.' },
+      nedele:  { nadpis: 'Neděle',  zkratka: 'Ne', vyhra: 'Přežil jsi neděli.',  dovetek: 'Zítra je pondělí. Hlásí bouřku.', dal: 'Dál na pondělí',
+        uvod: 'Když zavře, ještě nemusí být pryč.' },
+      pondeli: { nadpis: 'Pondělí', zkratka: 'Po', vyhra: 'Přežil jsi pondělí.', dovetek: 'Zítra je svátek. Segra už tě má přečteného.', dal: 'Dál na svátek',
+        uvod: 'Vypadl proud. Když ztichne, hlídej stín pod dveřmi.' },
+      svatek:  { nadpis: 'Svátek',  zkratka: 'Sv', vyhra: 'Přežil jsi svátek.',  dovetek: 'Segra si sedla vedle tebe a otevřela si pivo taky.', dal: null,
+        uvod: 'Dneska už ví, jak to děláš.' },
     },
 
     napoveda: {
@@ -20,7 +32,15 @@
       klika: 'Klika! Drž DĚLÁM',
       drz: 'Nepouštěj, kouká',
       pryc: 'Je pryč. Pij dál',
+      vydrz: 'Předstírání unavuje. Šetři Výdrž',
     },
+
+    udalosti: {
+      krknuti: 'Krk! To slyšela',
+      vycerpan: 'Došla ti Výdrž!',
+      volani: '„Milane, co děláš?“',
+    },
+    volaniNahlas: 'Milane, co děláš?',
 
     prace: {
       pradlo: 'Milda skládá prádlo',
@@ -40,14 +60,22 @@
         zleva: 'Přišla zleva z chodby.',
         zprava: 'Přišla zprava z kuchyně.',
         kroky: 'Kroky byly slyšet {s} s, pak cvakla klika.',
+        ticho: 'Pak stála {s} s potichu za dveřmi.',
+        navrat: 'Zavřela, zastavila se a klika cvakla podruhé.',
         pil: 'A ty jsi pil dál.',
         valel: 'A ty ses válel dál.',
         pozde: 'Práci jsi začal předstírat pozdě.',
+        vycerpan: 'A tobě zrovna došla Výdrž.',
       },
     },
     tresty: ['Vynést koš', 'Umýt nádobí', 'Vyluxovat', 'Jet s ní do nábytku'],
 
-    vyhra: { cas: 'Dopito za {s} s', znovu: 'Dát si pátek znovu' },
+    vyhra: { cas: 'Dopito za {s} s', rekord: 'Dopito za {s} s. Tvůj rekord!', nejlepsi: 'Dopito za {s} s, rekord je {r} s', znovu: 'Zahrát znovu' },
+    zvyky: { // jen ve svátek: čeho si na hráči všimla
+      brzyPije: 'Všimla si, že piješ hned, jak zavře.',
+      brzySchova: 'Všimla si, že se schováváš už při prvních krocích.',
+      pozdeSchova: 'Všimla si, že to necháváš na poslední chvíli.',
+    },
     pauza: { nadpis: 'Pauza', text: 'Pokračuješ, jakmile podržíš jedno z tlačítek.' },
     zasoba: 'Zbývá plechovek: {n}',
     pauzaTlacitko: 'Pozastavit hru',

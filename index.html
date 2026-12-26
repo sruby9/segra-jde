@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Segra jde</title>
-<meta name="claude:search" content="Segra jde je česká komediální hororová hra do mobilu. Hráč leží na gauči v tmavém obýváku, drží tlačítko a dopíjí pivo, poslouchá kroky a před otevřením dveří musí začít předstírat práci. Kreslený 2D styl, stealth a reakční hra na dvě tlačítka.">
+<meta name="claude:search" content="Segra jde je česká komediální hororová hra do mobilu. Hráč leží na gauči v tmavém obýváku, drží tlačítko a dopíjí pivo, poslouchá kroky a před otevřením dveří musí začít předstírat práci. Má pět nocí, segra postupně přidává finty. Kreslený 2D styl, stealth a reakční hra na dvě tlačítka.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0c0912">
 <meta name="mobile-web-app-capable" content="yes">
@@ -23,14 +23,15 @@
   <p id="napoveda" aria-live="polite"></p>
 
   <div id="ovladani">
-    <button id="tlPivo" class="akce" type="button"><span class="hladina"></span><b></b></button>
-    <button id="tlDelam" class="akce" type="button"><b></b></button>
+    <button id="tlPivo" class="akce" type="button"><span class="hladina"></span><b></b><span class="krk"><i></i></span></button>
+    <button id="tlDelam" class="akce" type="button"><span class="hladina"></span><b></b></button>
   </div>
 
   <section id="uvod" class="vrstva">
     <h1></h1>
     <p id="podtitul"></p>
     <div class="spodek">
+      <div id="noci" role="group"></div>
       <button id="start" class="hlavni" type="button"></button>
       <p id="sluchatka"></p>
       <p id="klavesy"></p>
@@ -44,6 +45,7 @@
     <dl></dl>
     <p id="proc"></p>
     <button id="znovu" class="hlavni" type="button"></button>
+    <button class="zpet" type="button"></button>
   </section>
 
   <section id="vyhra" class="vrstva">
@@ -51,11 +53,13 @@
     <p id="dovetek"></p>
     <div class="spodek">
       <p id="casVyhry"></p>
-      <button id="znovuVyhra" class="hlavni" type="button"></button>
+      <button id="dal" class="hlavni" type="button"></button>
+      <button id="znovuVyhra" type="button"></button>
+      <button class="zpet" type="button"></button>
     </div>
   </section>
 
-  <section id="pauza"><h2></h2><p></p></section>
+  <section id="pauza"><h2></h2><p></p><button class="zpet" type="button"></button></section>
   <aside id="ladeni" hidden></aside>
 </main>
 <script src="assets/config.js"></script>

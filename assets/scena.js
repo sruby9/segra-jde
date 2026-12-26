@@ -3,7 +3,7 @@
   const W = 390;
   const B = { noc: '#0c0912', zed: '#2b2036', zed2: '#33263f', podlaha: '#231826', drevo: '#4a2f2c', drevo2: '#5f3d34',
     drevoTma: '#2e1d20', lampa: '#ffb765', tv: '#8fc4e8', kuze: '#d99a78', kuzeTma: '#a96a55', teplaky: '#3c4a66', ponozka: '#cfc6b4', oci: '#fff3b8' };
-  let platno, c, H, mer, pozadi, zrno, vineta, napoj;
+  let platno, c, H, mer, pozadi, pozadiTma, svetla, zrno, vineta, napoj;
   let vlny = [];
   const lerp = (a, b, k) => a + (b - a) * k, mez = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const hladce = k => k * k * (3 - 2 * k);
@@ -39,7 +39,13 @@
   function pomocne(w, h, m, fn) { const p = document.createElement('canvas'); p.width = Math.ceil(w * m); p.height = Math.ceil(h * m); const x = p.getContext('2d'); x.scale(m, m); fn(x); return p; }
 
   function pripravPozadi() {
-    pozadi = pomocne(W, H, mer, x => {
+    pozadi = nakresliPozadi(true); pozadiTma = nakresliPozadi(false);
+    svetla = document.createElement('canvas'); svetla.width = W / 3; svetla.height = Math.ceil(H / 3);
+    zrno = pomocne(160, 160, 1, x => { const d = x.createImageData(160, 160); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 11; } x.putImageData(d, 0, 0); });
+    vineta = pomocne(W, H, 1, x => { const gr = x.createRadialGradient(W / 2, H * .45, W * .35, W / 2, H * .47, H * .66); gr.addColorStop(0, '#06040a00'); gr.addColorStop(.7, '#06040a99'); gr.addColorStop(1, '#06040af2'); x.fillStyle = gr; x.fillRect(0, 0, W, H); });
+  }
+  function nakresliPozadi(proud) {
+    return pomocne(W, H, mer, x => {
       const { zem, tv, skrin, hodiny: ho, stul } = R;
       x.fillStyle = B.zed; x.fillRect(0, 0, W, zem);
       for (let i = 0; i < W; i += 26) { x.fillStyle = B.zed2; x.fillRect(i, 0, 13, zem); }
@@ -65,9 +71,9 @@
       // lampička
       const lx = 126, ly = skrin.y;
       rr(x, lx - 2, ly - 26, 4, 24, 1, '#8b5a3a'); elipsa(x, lx, ly - 1, 9, 3, '#8b5a3a');
-      zare(x, lx, ly - 36, 150, '#ff9d45', .75); zare(x, lx, ly - 36, 46, '#ffcf8a', .8);
-      poly(x, [[lx - 8, ly - 50], [lx + 8, ly - 50], [lx + 15, ly - 25], [lx - 15, ly - 25]], B.lampa);
-      poly(x, [[lx - 8, ly - 50], [lx - 3, ly - 50], [lx - 6, ly - 25], [lx - 15, ly - 25]], '#ffdca3');
+      if (proud) { zare(x, lx, ly - 36, 150, '#ff9d45', .75); zare(x, lx, ly - 36, 46, '#ffcf8a', .8); }
+      poly(x, [[lx - 8, ly - 50], [lx + 8, ly - 50], [lx + 15, ly - 25], [lx - 15, ly - 25]], proud ? B.lampa : '#8a6a58');
+      poly(x, [[lx - 8, ly - 50], [lx - 3, ly - 50], [lx - 6, ly - 25], [lx - 15, ly - 25]], proud ? '#ffdca3' : '#9c7b66');
       // hodiny
       elipsa(x, ho.x, ho.y, 20, 20, '#150e19'); elipsa(x, ho.x, ho.y, 17, 17, '#cdbd9d');
       for (let i = 0; i < 12; i++) { const u = i * Math.PI / 6; cara(x, [[ho.x + Math.sin(u) * 13, ho.y + Math.cos(u) * 13], [ho.x + Math.sin(u) * 15, ho.y + Math.cos(u) * 15]], '#3a2a2c', 1.4); }
@@ -85,8 +91,6 @@
       x.beginPath(); x.ellipse(mx, my, 29, 11, 0, 0, Math.PI); x.lineTo(mx - 20, my + 13); x.ellipse(mx, my + 13, 20, 6, 0, Math.PI, 0, true); x.closePath(); x.fillStyle = '#7a322f'; x.fill();
       x.save(); x.translate(246, lerp(y, y2, .25)); x.rotate(.35); rr(x, -19, -4, 38, 9, 3, '#17121c'); [-12, -5, 2].forEach(a => elipsa(x, a, 0, 2, 1.4, '#6d6478')); elipsa(x, 12, 0, 2.4, 1.6, '#c4453a'); x.restore();
     });
-    zrno = pomocne(160, 160, 1, x => { const d = x.createImageData(160, 160); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 11; } x.putImageData(d, 0, 0); });
-    vineta = pomocne(W, H, 1, x => { const gr = x.createRadialGradient(W / 2, H * .45, W * .35, W / 2, H * .47, H * .66); gr.addColorStop(0, '#06040a00'); gr.addColorStop(.7, '#06040a99'); gr.addColorStop(1, '#06040af2'); x.fillStyle = gr; x.fillRect(0, 0, W, H); });
   }
 
   /* ---------- dveře a silueta ---------- */
@@ -138,9 +142,9 @@
     c.save(); c.translate(kx, ky - 2); c.rotate(-sm * d.klika * .75); rr(c, lev ? -17 * (1 - .6 * ot) : -2, -2, 19 * (1 - .6 * ot), 4.5, 2, d.klika > .1 ? '#ffd98a' : '#c99a58'); c.restore();
     // světlo a stín pode dveřmi
     if (ot < .1) {
-      rr(c, x + 1, R.zem - 3, o.w - 2, 3, 0, '#e39a4e');
+      rr(c, x + 1, R.zem - 5, o.w - 2, 5, 0, '#ffb45e');
       zare(c, x + o.w / 2, R.zem, 40, '#ff9d45', .22);
-      if (d.stin > 0) { c.save(); c.globalAlpha = d.stin; [.3, .56].forEach(k => rr(c, x + o.w * k, R.zem - 4, 15, 5, 1, '#0a060c')); c.restore(); }
+      if (d.stin > 0) { c.save(); c.globalAlpha = d.stin; [.3, .56].forEach(k => rr(c, x + o.w * k - 3, R.zem - 6, 19, 7, 1, '#050307')); c.restore(); }
     }
   }
 
@@ -268,23 +272,43 @@
     }
   }
 
+  /* ---------- výpadek proudu: svítí jen mobil a škvíry pode dveřmi ---------- */
+  const mobil = () => ({ x: 196, y: lerp(R.stul.y, R.stul.y2, .16) });
+  function kresliMobil(t) {
+    const { x, y } = mobil();
+    c.save(); c.translate(x, y); c.rotate(-.2); rr(c, -16, -8, 32, 17, 3, '#0a0810'); rr(c, -14, -6.5, 28, 14, 2, '#d5ecfa');
+    rr(c, -11, -4, 13, 2.4, 1, '#5b86a5'); rr(c, -11, 0, 20, 2, 1, '#8fb0c6'); rr(c, 8, -4.5, 3 + (Math.floor(t) % 2), 3, 1, '#c93a2b'); c.restore(); // baterie bliká
+  }
+  function setmi(d) {
+    const x = svetla.getContext('2d'), m = mobil(), o = R.dvere;
+    x.setTransform(1 / 3, 0, 0, 1 / 3, 0, 0); x.globalCompositeOperation = 'source-over'; x.fillStyle = '#46416a'; x.fillRect(0, 0, W, H);
+    zare(x, m.x, m.y, 210, '#a9d8f2', .95); zare(x, m.x, m.y, 90, '#ffffff', .8);
+    for (const s of ['L', 'P']) {
+      const sx = o[s] + o.w / 2, ot = d[s].otevreno;
+      zare(x, sx, R.zem, 62, '#ffb468', .95);
+      if (ot > 0) { zare(x, sx, R.zem - o.h * .5, 170, '#ffc98a', ot); zare(x, sx, R.zem + 40, 130, '#ffc98a', ot * .8); }
+    }
+    c.save(); c.globalCompositeOperation = 'multiply'; c.imageSmoothingEnabled = true; c.drawImage(svetla, 0, 0, W, H); c.restore();
+  }
+
   /* ---------- celý pokoj ---------- */
   let fazeTv = 0;
   function pokoj(o, dt) {
-    /* o: t, blizkost, dvere:{L,P}, pije, prace, praceK, zbyva, vlnky, tma */
-    c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(pozadi, 0, 0); c.setTransform(mer, 0, 0, mer, 0, 0);
+    /* o: t, blizkost, dvere:{L,P}, pije, prace, praceK, zbyva, vlnky, tma, proud */
+    c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(o.proud ? pozadi : pozadiTma, 0, 0); c.setTransform(mer, 0, 0, mer, 0, 0);
     fazeTv += dt * lerp(1, .3, o.blizkost); // když se segra blíží, televize zpomalí
     const f = fazeTv, svit = mez(.62 + .2 * Math.sin(f * 2.1) + .13 * Math.sin(f * 4.7 + 1) + .08 * Math.sin(f * 7.3));
-    televize(f, svit);
+    if (o.proud) televize(f, svit); else { const { x, y, w, h } = R.tv; rr(c, x, y, w, h, 0, '#16141f'); poly(c, [[x + 14, y], [x + 40, y], [x + 16, y + h], [x, y + h], [x, y + 40]], '#1f1c2b'); }
     const ho = R.hodiny, u = Math.floor(o.t) * Math.PI / 30; cara(c, [[ho.x, ho.y], [ho.x + Math.sin(u) * 14, ho.y - Math.cos(u) * 14]], '#b8453d', 1); elipsa(c, ho.x, ho.y, 1.8, 1.8, '#2a1c20');
     dvere('L', o.dvere.L); dvere('P', o.dvere.P);
-    zare(c, R.tv.x + 58, R.tv.y + 40, 250, B.tv, .16 + .3 * svit);
+    if (o.proud) zare(c, R.tv.x + 58, R.tv.y + 40, 250, B.tv, .16 + .3 * svit); else kresliMobil(o.t);
     // nápoj na stolku, když ho Milda nedrží
     const nx = 290, ny = lerp(R.stul.y, R.stul.y2, .3), schovano = Math.max(o.pije, o.praceK);
     if (schovano < .5) { elipsa(c, nx + 4, ny + 16, 15, 4, '#1d101488'); c.save(); c.translate(nx, ny - 8); c.scale(.42, .42); obal(o.zbyva); c.restore(); }
     nohy(o.t);
     pije(o.pije, o.t, o.zbyva);
     if (o.praceK > 0 && o.prace) { c.save(); c.translate(0, (1 - hladce(o.praceK)) * H * .5); prace[o.prace](o.t); c.restore(); }
+    if (!o.proud) setmi(o.dvere);
     c.fillStyle = `rgba(6,4,10,${.05 + .24 * o.blizkost})`; c.fillRect(0, 0, W, H);
     c.drawImage(vineta, 0, 0, W, H);
     if (o.vlnky) kresliVlny(dt); else vlny = [];

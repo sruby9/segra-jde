@@ -42,20 +42,49 @@
       ],
     },
 
-    // Zatím jen první noc. Další přibydou v kroku 2.
+    vydrz: { max: 100, ubytek: 15, dobijeni: 12, znovuOd: 25 },
+    krknuti: { po: 4, klesani: 3 },   // s pití v kuse; z plného na nulu za
+
+    finty: {
+      planyStoji: [0.3, 0.9],         // dojde ke dveřím, postojí a odejde
+      nejvicPlanych: 2,               // víc planých poplachů po sobě nebude
+      tichoStoji: [1, 2.6],           // stojí potichu za dveřmi, prozradí ji stín
+      navratPrvni: [1.5, 1.9],        // obě kouknutí dohromady nejvýš 3 s
+      navratDruhy: [0.6, 1],
+      navratKroky: 1,                 // dva kroky od dveří
+      navratZastaveni: 0.5,           // slyšitelně se zastaví
+      volaniPauza: 14,
+      nejvicFint: 0.8,                // vždy zbude šance na obyčejnou kontrolu
+    },
+    zvyky: { uceni: 0.35, pijeDo: 1 },// jak rychle se učí; „pije hned“ = do 1 s od zavření
+
+    // finty = šance na jednu návštěvu u dveří. ucise = šance se mění podle zvyků hráče.
     noci: [
       {
-        id: 'patek',
-        piva: 3,
-        rychlost: 1.5,       // m/s
-        start: ['loznice', 'kuchyn'], // náhodně, ať chodí z obou stran
-        prvniProdleva: 2,    // klid na začátku noci
-        prodleva: [0.5, 2.2],// jak dlouho postává v místnosti
-        sance: { dvere: 0.5, druhaStrana: 0.3, pokoj: 0.2 },
-        nejdelsiKlid: 13,    // po téhle době už jde rovnou ke dveřím
-        napoveda: true,
+        id: 'patek', piva: 3, rychlost: 1.5, prodleva: [0.5, 2.2], nejdelsiKlid: 13,
+        krknuti: false, proud: true, finty: {}, volani: 0, napoveda: true,
+        ubytekVydrze: 8,     // na rozkoukanou; další noci mají vydrz.ubytek
+      },
+      {
+        id: 'sobota', piva: 3, rychlost: 1.55, prodleva: [0.4, 1.9], nejdelsiKlid: 13,
+        krknuti: true, proud: true, finty: { plany: 0.4 }, volani: 0,
+      },
+      {
+        id: 'nedele', piva: 3, rychlost: 1.6, prodleva: [0.4, 1.7], nejdelsiKlid: 12,
+        krknuti: true, proud: true, finty: { navrat: 0.45, plany: 0.15 }, volani: 0.35,
+      },
+      {
+        id: 'pondeli', piva: 3, rychlost: 1.65, prodleva: [0.3, 1.5], nejdelsiKlid: 12,
+        krknuti: true, proud: false, finty: { ticho: 0.5, plany: 0.2 }, volani: 0.35,
+      },
+      {
+        id: 'svatek', piva: 3, rychlost: 2, prodleva: [0.2, 1], nejdelsiKlid: 11,
+        krknuti: true, proud: true, finty: { ticho: 0.25, navrat: 0.25, plany: 0.25 }, volani: 0.4, ucise: true,
       },
     ],
+    start: ['loznice', 'kuchyn'],     // náhodně, ať chodí z obou stran
+    prvniProdleva: 2,                 // klid na začátku noci
+    sance: { dvere: 0.5, druhaStrana: 0.3 }, // jinak zajde do ložnice nebo koupelny
 
     nacapani: { ticho: 0.4, vysledekPo: 3.4, preskocitPo: 1.4 },
     maxSnimek: 0.1,          // delší zásek hru zpomalí, neposkočí

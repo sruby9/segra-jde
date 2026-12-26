@@ -21,6 +21,12 @@ Drž **PIVO** a pij, před otevřením dveří přepni na **DĚLÁM**. Na počí
 ## Stav
 
 - [x] 1. Hratelný základ: pátek
-- [ ] 2. Celá hra: pět nocí, finty, krknutí, Výdrž, ukládání
+- [x] 2. Celá hra: pět nocí, finty, krknutí, Výdrž, ukládání
 - [ ] 3. Atmosféra: světlo, animace, leknutí, konec
 - [ ] 4. Navíc: nekonečná noc, další hlášky, ikona na plochu
+
+## Odchylky od zadání
+
+- Každá noc má 3 piva, obtížnost roste jen taktikou segry.
+- V pátek ubývá Výdrž pomaleji (8/s místo 15/s), aby se nováček stihl rozkoukat.
+- Ve svátek si segra všímá zvyků hráče (`hra.zvyky`) a volí finty proti nim. Pravidla férovosti platí dál.
