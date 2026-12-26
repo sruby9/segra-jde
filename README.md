@@ -35,3 +35,4 @@ Stará se o to `manifest.webmanifest`, `sw.js` a `assets/ikona-*.png`. V kódu s
 - Každá noc má 3 piva, obtížnost roste jen taktikou Lucinky.
 - V pátek ubývá Výdrž pomaleji (8/s místo 15/s), aby se nováček stihl rozkoukat.
 - Ve svátek si Lucinka všímá zvyků hráče (`hra.zvyky`) a volí finty proti nim. Pravidla férovosti platí dál.
+- Při načapání zazní vždy hlavní hláška, protože jen ta je namluvená. Střídání vrátí `CONFIG.hlavniHlaska: 0.5`.
