@@ -71,7 +71,7 @@
       // lampička
       const lx = 126, ly = skrin.y;
       rr(x, lx - 2, ly - 26, 4, 24, 1, '#8b5a3a'); elipsa(x, lx, ly - 1, 9, 3, '#8b5a3a');
-      if (proud) { zare(x, lx, ly - 36, 150, '#ff9d45', .75); zare(x, lx, ly - 36, 46, '#ffcf8a', .8); }
+      if (proud) { zare(x, lx, ly - 36, 150, '#ff9d45', .42); zare(x, lx, ly - 36, 46, '#ffcf8a', .8); }
       poly(x, [[lx - 8, ly - 50], [lx + 8, ly - 50], [lx + 15, ly - 25], [lx - 15, ly - 25]], proud ? B.lampa : '#8a6a58');
       poly(x, [[lx - 8, ly - 50], [lx - 3, ly - 50], [lx - 6, ly - 25], [lx - 15, ly - 25]], proud ? '#ffdca3' : '#9c7b66');
       // hodiny
@@ -96,7 +96,7 @@
   /* ---------- dveře a silueta ---------- */
   function silueta(x, y, vyska, o) { // x = střed, y = zem
     const v = vyska / 200;
-    c.save(); c.translate(x, y); c.scale(v, v); c.fillStyle = '#08050c';
+    c.save(); c.translate(x, y); c.scale(v, v * (1 + .008 * Math.sin((o.t || 0) * 3))); c.transform(1, 0, (o.naklon || 0) * -.09, 1, 0, 0); c.fillStyle = '#08050c';
     elipsa(c, 0, -166, 15, 19, '#08050c'); elipsa(c, 0, -171, 18, 16, '#08050c'); elipsa(c, 4, -191, 10, 9, '#08050c');
     c.beginPath(); c.moveTo(-7, -150); c.quadraticCurveTo(-30, -142, -29, -120); c.lineTo(-20, -86); c.quadraticCurveTo(-27, -66, -25, -44);
     c.lineTo(-17, 0); c.lineTo(-2, 0); c.lineTo(0, -40); c.lineTo(3, 0); c.lineTo(18, 0); c.lineTo(25, -44); c.quadraticCurveTo(27, -66, 20, -86);
@@ -149,10 +149,10 @@
   }
 
   /* ---------- televize: hokej ---------- */
-  function televize(t, svit) {
+  function televize(t, svit, gol, odGolu) {
     const { x, y, w, h } = R.tv;
     c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
-    const zaber = Math.floor(t / 3.7) % 3;
+    const zaber = gol ? 0 : Math.floor(t / 3.7) % 3;
     if (zaber < 2) {
       const posun = Math.sin(t * .5) * 16, sx = x + 58 + posun, led = y + 13;
       c.fillStyle = '#27324d'; c.fillRect(x, y, w, 10); // tribuna
@@ -175,14 +175,16 @@
       elipsa(c, x + 74, y + 33, 12, 14, '#d9a78c'); c.beginPath(); c.arc(x + 74, y + 28, 13, Math.PI, 0); c.fillStyle = '#3a2a28'; c.fill();
       elipsa(c, x + 74, y + 40, 4, 1 + Math.abs(Math.sin(t * 6)) * 2, '#6d2b2b');
     }
-    rr(c, x + 5, y + h - 11, 38, 7, 1, '#10182cdd'); c.fillStyle = '#fff'; c.font = '600 6px Rubik, sans-serif'; c.fillText('CZE 0 : 0', x + 8, y + h - 5.5);
+    rr(c, x + 5, y + h - 11, 38, 7, 1, '#10182cdd'); c.fillStyle = '#fff'; c.font = '600 6px Rubik, sans-serif'; c.fillText(gol ? 'CZE 1 : 0' : 'CZE 0 : 0', x + 8, y + h - 5.5);
+    if (gol) { const z = 1 + .5 * Math.max(0, 1 - odGolu * 3); c.save(); c.translate(x + w / 2, y + 40); c.scale(z, z); c.textAlign = 'center'; c.font = '900 30px Rubik, sans-serif'; c.lineWidth = 6; c.lineJoin = 'round'; c.strokeStyle = '#fff'; c.strokeText('GÓÓL!', 0, 6); c.fillStyle = '#c4312f'; c.fillText('GÓÓL!', 0, 6); c.restore(); }
     c.fillStyle = `rgba(8,12,24,${.42 - .3 * svit})`; c.fillRect(x, y, w, h);
     c.restore();
   }
 
   /* ---------- Milda ---------- */
-  function nohy(t) {
-    const y = R.stul.y2 - 12, klid = Math.sin(t * 1.7) * 1.5;
+  function nohy(t, posun = 0, blizkost = 0) { // v klidu si pohupují, když je segra blízko, ztuhnou
+    const y = R.stul.y2 - 12, klid = Math.sin(t * 1.7) * 6 * (1 - blizkost) + (blizkost > .6 ? Math.sin(t * 38) * .5 : 0);
+    c.save(); c.translate(posun, 0);
     for (const s of [-1, 1]) {
       const fx = W / 2 + s * 27, kx = W / 2 + s * 66;
       poly(c, [[fx - 17, y + 14], [fx + 17, y + 14], [kx + 60, H + 20], [kx - 60, H + 20]], B.teplaky);
@@ -196,6 +198,7 @@
       if (s < 0) { elipsa(c, 9, -48, 8, 8.5, '#6e6256'); elipsa(c, 9, -50, 6.8, 8, B.kuze); elipsa(c, 9.5, -54, 3.8, 3, '#f1cdb6'); }
       c.restore();
     }
+    c.restore();
   }
   function obal(vyskaPlna, etiketaY = 0) { // nápoj ve velikosti 60×112, střed v nule
     if (napoj.obal === 'lahev') {
@@ -210,21 +213,23 @@
     const sl = napoj.obal === 'lahev' ? 26 : 30; c.fillStyle = napoj.barvaLinky; c.fillRect(-sl, -21, sl * 2, 3); c.fillRect(-sl, 22, sl * 2, 3); // zlaté linky
     c.fillStyle = napoj.barvaPisma; c.textAlign = 'center'; c.font = '700 23px "Grenze Gotisch", serif'; c.fillText(napoj.etiketa, 0, 10); c.restore(); c.textAlign = 'left';
   }
-  function paze(x, y, u) { // předloktí z rohu dolů: x,y = zápěstí, u = směr
+  const HRAC = { kuze: B.kuze, tma: B.kuzeTma, rukav: '#6f6a74', lem: '#57525d' }, RUKAVICE = { kuze: '#f2c62e', tma: '#c5941a', rukav: '#1f6f78', lem: '#c5941a' };
+  function paze(x, y, u, b = HRAC) { // předloktí z rohu dolů: x,y = zápěstí, u = směr
     c.save(); c.translate(x, y); c.rotate(u);
-    poly(c, [[-15, 0], [15, 0], [24, 60], [-24, 60]], B.kuze); poly(c, [[-15, 0], [-6, 0], [-12, 60], [-24, 60]], B.kuzeTma);
-    poly(c, [[-25, 48], [25, 48], [42, 260], [-42, 260]], '#6f6a74'); rr(c, -27, 46, 54, 11, 4, '#57525d'); c.restore();
+    poly(c, [[-15, 0], [15, 0], [24, 60], [-24, 60]], b.kuze); poly(c, [[-15, 0], [-6, 0], [-12, 60], [-24, 60]], b.tma);
+    poly(c, [[-25, 48], [25, 48], [42, 260], [-42, 260]], b.rukav); rr(c, -27, 46, 54, 11, 4, b.lem); c.restore();
   }
   function pest(x, y, u = 0, z = 1) {
     c.save(); c.translate(x, y); c.rotate(u); c.scale(z, 1);
     rr(c, -19, -16, 38, 34, 13, B.kuze); for (let i = 0; i < 4; i++) rr(c, -19 + i * 9.4, -23, 9, 22, 4.5, i % 2 ? B.kuze : '#cf8f6e'); rr(c, 13, -8, 11, 24, 5, B.kuzeTma); c.restore();
   }
-  function pije(k, t, zbyva) {
+  function pije(k, t, zbyva, pena = 0) {
     if (k <= 0) return;
-    const y = lerp(H + 130, H * .665, hladce(k)), hlt = Math.sin(t * 11.4) * 1.6 * k, u = lerp(.1, -.42, hladce(k)) + hlt * .012;
+    const y = lerp(H + 130, H * .665, hladce(k)), hlt = Math.sin(t * 11.4) * 1.6 * k, u = lerp(.1, lerp(-.68, -.32, zbyva), hladce(k)) + hlt * .012;
     c.save(); c.translate(268, y + hlt); c.rotate(u);
     c.save(); c.rotate(-.12); paze(34, 42, -.32); c.restore();
     c.save(); c.scale(1.18, 1.18); obal(zbyva, napoj.obal === 'lahev' ? 0 : -30); c.restore();
+    if (pena > 0) for (let i = 0; i < 9; i++) elipsa(c, -22 + i * 5.5, -72 - Math.sin(i * 2.1 + t * 3) * 5 * pena, 8 * pena, 7 * pena, i % 2 ? '#fffaf0' : '#f3e6c8');
     for (let i = 0; i < 4; i++) rr(c, -40, -22 + i * 16, 62 - (i % 2) * 5, 15, 7.5, i % 2 ? '#cf8f6e' : B.kuze); // prsty kolem
     rr(c, 26, -34, 17, 70, 8, B.kuzeTma); c.restore();
   }
@@ -293,42 +298,143 @@
     c.save(); c.globalCompositeOperation = 'multiply'; c.imageSmoothingEnabled = true; c.drawImage(svetla, 0, 0, W, H); c.restore();
   }
 
+  /* ---------- živé světlo ---------- */
+  const prach_ = Array.from({ length: 16 }, (_, i) => ({ x: 30 + i * 67 % 200, y: i * 41 % 170, r: .6 + i % 3 * .35, f: i * 1.7 }));
+  function svetloLampy(t, blizkost) {
+    const lx = 126, ly = R.skrin.y - 36, sila = (.42 + .035 * Math.sin(t * 2.3) + .025 * Math.sin(t * 5.1 + 1)) * (1 - .55 * blizkost); // se segrou pohasíná
+    zare(c, lx, ly, 165, '#ff9d45', sila);
+    c.save(); c.fillStyle = '#ffd9a0'; // prach v lampě
+    for (const p of prach_) {
+      const x = p.x + Math.sin(t * .21 + p.f) * 16, y = ly - 95 + (p.y + t * 3.2) % 170, d = Math.hypot(x - lx, y - ly) / 135;
+      if (d < 1) { c.globalAlpha = (1 - d) * .5 * (1 - .5 * blizkost); c.beginPath(); c.arc(x, y, p.r, 0, 7); c.fill(); }
+    }
+    c.restore();
+  }
+  function svetloTv(f, svit, gol) {
+    const zaber = Math.floor(f / 3.7) % 3, barva = gol ? '#ff9c86' : zaber < 2 ? '#a9d3ee' : '#6f9fd6', mx = R.tv.x + 58; // barva podle záběru
+    zare(c, mx, R.tv.y + 40, 250, barva, .12 + .32 * svit);
+    c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = .07 + .16 * svit; // odraz na podlaze a desce stolu
+    const gr = c.createLinearGradient(0, R.zem, 0, R.stul.y2); gr.addColorStop(0, barva); gr.addColorStop(1, barva + '00');
+    poly(c, [[mx - 74, R.zem], [mx + 74, R.zem], [mx + 140, R.stul.y2], [mx - 140, R.stul.y2]], gr); c.restore();
+  }
+
+  /* ---------- drobnosti, které pokoj oživí ---------- */
+  function prazdne(n) { // zmačkané plechovky přibývají na stole
+    [[74, .8, 1.35], [326, .74, -1.25], [118, .93, -1.7]].slice(0, n).forEach(([x, k, u]) => {
+      const y = lerp(R.stul.y, R.stul.y2, k); elipsa(c, x + 2, y + 7, 24, 5, '#1d101499');
+      c.save(); c.translate(x, y - 4); c.rotate(u); c.transform(.36, .05, -.06, .3, 0, 0); obal(0); poly(c, [[-31, -6], [-13, 4], [-31, 16]], '#0f3d25'); poly(c, [[31, -30], [12, -20], [31, -8]], '#0f3d25'); c.restore();
+    });
+  }
+  function bublinaKrk(k) { // k 0..1
+    if (k <= 0 || k >= 1) return;
+    const z = Math.min(1, k * 6) * (1 + .06 * Math.sin(k * 40)), y = H * .56 - k * 34;
+    c.save(); c.globalAlpha = Math.min(1, (1 - k) * 4); c.translate(130, y); c.rotate(-.09); c.scale(z, z);
+    [[-46, 2, 26], [-20, -16, 28], [16, -18, 30], [48, -2, 26], [22, 14, 28], [-18, 15, 27]].forEach(([a, b, r]) => elipsa(c, a, b, r, r * .8, '#f6ecd2'));
+    c.fillStyle = '#17502f'; c.font = '900 34px Rubik, sans-serif'; c.textAlign = 'center'; c.fillText('KRK!', 0, 12); c.textAlign = 'left'; c.restore();
+  }
+  function padl(k, t) { // Výdrž došla: ruce bezvládně na gauči
+    if (k <= 0) return;
+    const y = lerp(H + 60, H * .755, hladce(k)) + Math.sin(t * 4) * 2;
+    for (const s of [-1, 1]) { const x = W / 2 + s * 138; paze(x + s * 6, y + 12, -s * .5); pest(x, y, s * .9, s); }
+    for (let i = 0; i < 4; i++) { const f = (t * .9 + i * .25) % 1, x = 60 + i * 90; c.save(); c.globalAlpha = (1 - f) * k; elipsa(c, x, H * .68 + f * 46, 3, 5, '#a9d8f2'); c.restore(); }
+  }
+
+  /* ---------- konec: segra si sedne vedle ---------- */
+  const KONEC = { pruchod: 6.1, nohy: 7.1, posun: 7.5, jeji: 8.4, jeho: 9, cink: 9.9, gol: 10.6, titulek: 13 };
+  const usek = (t, od, doba) => hladce(mez((t - od) / doba));
+  function nohySegry(t, T) {
+    const k = usek(T, KONEC.nohy - .25, .35); if (k <= 0) return;
+    const y = R.stul.y2 - 10, skok = (1 - k) * 170 - Math.sin(mez((T - KONEC.nohy - .1) / .3) * Math.PI) * 5, klid = Math.sin(t * 2.6) * .05;
+    c.save(); c.translate(0, skok);
+    for (const s of [-1, 1]) {
+      const fx = 292 + s * 22, kx = 330 + s * 42;
+      poly(c, [[fx - 14, y + 14], [fx + 14, y + 14], [kx + 46, H + 20], [kx - 40, H + 20]], '#4a2b52'); poly(c, [[fx + 5, y + 14], [fx + 14, y + 14], [kx + 46, H + 20], [kx + 14, H + 20]], '#331c3b');
+      c.save(); c.translate(fx, y + 14); c.rotate(s * .12 + klid * s);
+      rr(c, -10, -12, 20, 20, 5, '#efb394'); // kotník
+      c.beginPath(); c.moveTo(-16, -4); c.bezierCurveTo(-24, -62, 24, -62, 16, -4); c.quadraticCurveTo(0, 5, -16, -4); c.fillStyle = '#d8647f'; c.fill();
+      c.save(); c.clip(); c.fillStyle = '#a8425d'; c.fillRect(6, -62, 20, 70); c.restore();
+      for (let i = 0; i < 7; i++) elipsa(c, Math.cos(i * .9) * 6, -26 + Math.sin(i * .9) * 6, 5, 5, i % 2 ? '#fff3ea' : '#f0dccf'); // bambule
+      c.restore();
+    }
+    c.restore();
+  }
+  function plechovkaVRuce(x, y, u, s, barvy, plno) { // s = -1 zrcadlí na levou ruku
+    c.save(); c.translate(x, y); c.rotate(u); paze(s * 34, 42, -s * .3, barvy);
+    c.save(); c.scale(1.05, 1.05); obal(plno, -30); c.restore();
+    c.scale(s, 1); for (let i = 0; i < 4; i++) rr(c, -38, -18 + i * 15, 58 - (i % 2) * 5, 14, 7, i % 2 ? barvy.tma : barvy.kuze); rr(c, 24, -30, 16, 64, 8, barvy.tma); c.restore();
+  }
+  function pripitek(t, T) {
+    const a = usek(T, KONEC.jeji, .5), b = usek(T, KONEC.jeho, .5), naraz = usek(T, KONEC.cink - .22, .2) * (1 - usek(T, KONEC.cink, .35) * .55);
+    const dycha = Math.sin(t * 2) * 2;
+    if (b > 0) plechovkaVRuce(lerp(112, 160, naraz), lerp(H + 150, H * .62, b) + dycha, lerp(.05, .2, naraz), -1, HRAC, 1);
+    if (a > 0) plechovkaVRuce(lerp(284, 230, naraz), lerp(H + 150, H * .615, a) - dycha, lerp(-.05, -.2, naraz), 1, RUKAVICE, 1);
+    const j = (T - KONEC.cink) / .55;
+    if (j > 0 && j < 1) { c.save(); c.globalAlpha = 1 - j; c.translate(195, H * .53); for (let i = 0; i < 9; i++) { const u = -Math.PI + i * Math.PI / 8; cara(c, [[Math.cos(u) * (14 + j * 26), Math.sin(u) * (14 + j * 26)], [Math.cos(u) * (24 + j * 46), Math.sin(u) * (24 + j * 46)]], '#fff3c4', 4); } c.restore(); }
+  }
+  function prochazi(T) { // tmavá postava projde těsně před gaučem
+    const k = (T - KONEC.pruchod) / .95; if (k <= 0 || k >= 1) return;
+    c.save(); c.translate(lerp(W + 190, 330, hladce(k)), H * .52 + Math.sin(k * 14) * 5 + usek(k, .55, .45) * H * .75); c.scale(3.1, 3.1); c.translate(0, 110); silueta(0, 0, 200, { oci: 0 }); c.restore();
+  }
+
   /* ---------- celý pokoj ---------- */
   let fazeTv = 0;
   function pokoj(o, dt) {
-    /* o: t, blizkost, dvere:{L,P}, pije, prace, praceK, zbyva, vlnky, tma, proud */
+    /* o: t, blizkost, dvere:{L,P}, pije, prace, praceK, zbyva, vlnky, tma, proud,
+       prazdne, pena, krk, padl, ociVeTme:{s,k}, konec (čas závěrečné scény) */
     c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(o.proud ? pozadi : pozadiTma, 0, 0); c.setTransform(mer, 0, 0, mer, 0, 0);
     fazeTv += dt * lerp(1, .3, o.blizkost); // když se segra blíží, televize zpomalí
-    const f = fazeTv, svit = mez(.62 + .2 * Math.sin(f * 2.1) + .13 * Math.sin(f * 4.7 + 1) + .08 * Math.sin(f * 7.3));
-    if (o.proud) televize(f, svit); else { const { x, y, w, h } = R.tv; rr(c, x, y, w, h, 0, '#16141f'); poly(c, [[x + 14, y], [x + 40, y], [x + 16, y + h], [x, y + h], [x, y + 40]], '#1f1c2b'); }
+    const f = fazeTv, T = o.konec || 0, gol = T > KONEC.gol, svit = gol ? .95 : mez(.62 + .2 * Math.sin(f * 2.1) + .13 * Math.sin(f * 4.7 + 1) + .08 * Math.sin(f * 7.3));
+    if (o.proud) televize(f, svit, gol, T - KONEC.gol); else { const { x, y, w, h } = R.tv; rr(c, x, y, w, h, 0, '#16141f'); poly(c, [[x + 14, y], [x + 40, y], [x + 16, y + h], [x, y + h], [x, y + 40]], '#1f1c2b'); }
     const ho = R.hodiny, u = Math.floor(o.t) * Math.PI / 30; cara(c, [[ho.x, ho.y], [ho.x + Math.sin(u) * 14, ho.y - Math.cos(u) * 14]], '#b8453d', 1); elipsa(c, ho.x, ho.y, 1.8, 1.8, '#2a1c20');
     dvere('L', o.dvere.L); dvere('P', o.dvere.P);
-    if (o.proud) zare(c, R.tv.x + 58, R.tv.y + 40, 250, B.tv, .16 + .3 * svit); else kresliMobil(o.t);
+    if (o.proud) { svetloLampy(o.t, o.blizkost); svetloTv(f, svit, gol); } else kresliMobil(o.t);
     // nápoj na stolku, když ho Milda nedrží
     const nx = 290, ny = lerp(R.stul.y, R.stul.y2, .3), schovano = Math.max(o.pije, o.praceK);
-    if (schovano < .5) { elipsa(c, nx + 4, ny + 16, 15, 4, '#1d101488'); c.save(); c.translate(nx, ny - 8); c.scale(.42, .42); obal(o.zbyva); c.restore(); }
-    nohy(o.t);
-    pije(o.pije, o.t, o.zbyva);
+    prazdne(o.prazdne);
+    if (schovano < .5 && !o.vyhrano) { elipsa(c, nx + 4, ny + 16, 15, 4, '#1d101488'); c.save(); c.translate(nx, ny - 8); c.scale(.42, .42); obal(o.zbyva); c.restore(); }
+    nohy(o.t, usek(T, KONEC.posun, .4) * -62, o.blizkost);
+    if (T) { nohySegry(o.t, T); pripitek(o.t, T); }
+    pije(o.pije, o.t, o.zbyva, o.pena);
+    padl(o.padl, o.t);
     if (o.praceK > 0 && o.prace) { c.save(); c.translate(0, (1 - hladce(o.praceK)) * H * .5); prace[o.prace](o.t); c.restore(); }
     if (!o.proud) setmi(o.dvere);
+    if (T) prochazi(T);
+    bublinaKrk(o.krk);
     c.fillStyle = `rgba(6,4,10,${.05 + .24 * o.blizkost})`; c.fillRect(0, 0, W, H);
     c.drawImage(vineta, 0, 0, W, H);
     if (o.vlnky) kresliVlny(dt); else vlny = [];
     zrneni(o.t);
     if (o.tma > 0) { c.fillStyle = `rgba(4,2,6,${o.tma})`; c.fillRect(0, 0, W, H); }
+    if (o.ociVeTme) { // ticho před seřváním: ve tmě zbydou jen oči a rostou
+      const { s, k } = o.ociVeTme, d = R.dvere, x = lerp(d[s] + d.w * (s === 'L' ? .58 : .42), W / 2, hladce(k)), y = lerp(R.zem - d.h * .77, H * .44, hladce(k)), z = lerp(1, 5.5, k * k);
+      zare(c, x, y, 34 * z, '#ffe58a', .3);
+      for (const m of [-1, 1]) { c.save(); c.translate(x + m * 7 * z, y); c.rotate(m * .32); elipsa(c, 0, 0, 5 * z, 2.6 * z, B.oci); elipsa(c, 0, 0, 1.1 * z, 1.5 * z, '#1a0d10'); c.restore(); }
+    }
   }
   function zrneni(t) { const n = Math.floor(t * 12), a = n * 53 % 160, b = n * 97 % 160; for (let x = -a; x < W; x += 160) for (let y = -b; y < H; y += 160) c.drawImage(zrno, x, y); }
 
   /* ---------- načapání přes celou obrazovku ---------- */
-  function nacapani(t, klid) { // t od rozsvícení
+  function nacapani(t, klid, strana, pil) { // t od rozsvícení; vyletí od svých dveří
     c.setTransform(mer, 0, 0, mer, 0, 0);
-    const skok = klid ? 1 : 1 + .28 * Math.pow(Math.max(0, 1 - t / .16), 2), tres = klid ? 0 : 13 * Math.exp(-t * 5);
+    const vylet = klid ? 1 : mez(t / .2), zpet = 1 - vylet, skok = klid ? 1 : lerp(.66, 1, 1 - zpet ** 3) + .16 * Math.sin(mez((t - .1) / .32) * Math.PI), tres = klid ? 0 : 13 * Math.exp(-t * 5);
     const dx = Math.sin(t * 71) * tres, dy = Math.cos(t * 83) * tres, rve = t < 2.6 ? .5 + .5 * Math.abs(Math.sin(t * 9)) : .25;
     c.fillStyle = '#e8a04a'; c.fillRect(0, 0, W, H);
     const cx = W / 2, cy = H * .47;
     for (let i = 0; i < 18; i++) { const u = i * Math.PI / 9 + .1; poly(c, [[cx, cy], [cx + Math.cos(u) * 900, cy + Math.sin(u) * 900], [cx + Math.cos(u + .17) * 900, cy + Math.sin(u + .17) * 900]], '#f4bd68'); }
     zare(c, cx, cy, 300, '#fff0c0', .6);
-    c.save(); c.translate(cx + dx, H * .47 + dy); const z = 1.02 * skok; c.scale(z, z); segra(t, rve); c.restore();
+    c.save(); c.translate(cx + dx + (strana === 'L' ? -150 : 150) * zpet ** 2, H * .47 + dy); const z = 1.02 * skok; c.scale(z, z); segra(t, rve); c.restore();
+    if (!klid && t < 2.6) rev_(t, cx, cy);
+    if (pil && !klid) letiPivo(t);
+  }
+  function rev_(t, x, y) { // vlny křiku a prskání
+    for (let i = 0; i < 3; i++) { const k = (t * 1.6 + i / 3) % 1; c.save(); c.globalAlpha = (1 - k) * .5; c.strokeStyle = '#fff3d0'; c.lineWidth = 7 * (1 - k) + 1; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(x, y + 62, 96 + k * 130, 60 + k * 90, 0, s < 0 ? Math.PI - .5 : -.5, s < 0 ? Math.PI + .5 : .5); c.stroke(); } c.restore(); }
+    for (let i = 0; i < 7; i++) { const k = (t * 1.9 + i * .37) % 1, u = -.5 + i * .69; c.save(); c.globalAlpha = 1 - k; elipsa(c, x + Math.cos(u) * (24 + k * 120), y + 72 + Math.sin(u) * 40 * k + k * k * 90, 4, 3, '#f4fbff'); c.restore(); }
+  }
+  function letiPivo(t) { // vylekaný Milda vyhodí plechovku
+    if (t > 1.5) return;
+    const x = 268 - t * 95, y = H * .72 - 620 * t + 640 * t * t;
+    for (let i = 0; i < 12; i++) { const d = Math.max(0, t - i * .022); elipsa(c, 268 - d * 95 + Math.sin(i * 2.4) * (12 + d * 60), H * .72 - 620 * d + 700 * d * d + Math.cos(i * 1.9) * 18, 5 + i % 3 * 2, 6 + i % 3 * 2, i % 3 ? napoj.barva : '#fffaf0'); }
+    c.save(); c.translate(x, y); c.rotate(-t * 7); obal(.5); c.restore();
   }
   function segra(t, rve) { // [0,0] = střed obličeje
     const V = '#241019', kuze = '#efb394', stin = '#cf8268', vlas = '#7c2330', vlasT = '#561624', svetr = '#1f6f78', svetrT = '#14505a', ruk = '#f2c62e', rukT = '#c5941a';
@@ -362,7 +468,7 @@
     // oči a obočí
     for (const s of [-1, 1]) {
       c.save(); c.scale(s, 1); elipsa(c, 34, -10, 25, 23, V); elipsa(c, 34, -10, 20, 18, '#fffdf2'); c.restore();
-      elipsa(c, s * 32, -5, 5.5, 5.5, V); cara(c, [[s * 10, -22], [s * 68, -48]], V, 15); cara(c, [[s * 20, 17], [s * 44, 19]], stin, 4);
+      elipsa(c, s * 32, -5, 5.5, 5.5, V); cara(c, [[s * 10, -22], [s * 68, -48 + (s > 0 && t > 2.6 && t % 1.7 < .22 ? -9 : 0)]], V, 15); cara(c, [[s * 20, 17], [s * 44, 19]], stin, 4);
     }
     cara(c, [[-6, -32], [-3, -20]], V, 4); cara(c, [[6, -32], [3, -20]], V, 4);
     cara(c, [[-3, 4], [-9, 22], [5, 24]], V, 5);
@@ -374,5 +480,5 @@
     c.restore();
   }
 
-  g.Scena = { velikost, pokoj, nacapani, vlna, nastavNapoj: n => { napoj = n; }, prace: Object.keys(prace) };
+  g.Scena = { KONEC, velikost, pokoj, nacapani, vlna, nastavNapoj: n => { napoj = n; }, prace: Object.keys(prace) };
 })(globalThis);

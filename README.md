@@ -22,7 +22,7 @@ Drž **PIVO** a pij, před otevřením dveří přepni na **DĚLÁM**. Na počí
 
 - [x] 1. Hratelný základ: pátek
 - [x] 2. Celá hra: pět nocí, finty, krknutí, Výdrž, ukládání
-- [ ] 3. Atmosféra: světlo, animace, leknutí, konec
+- [x] 3. Atmosféra: světlo, animace, leknutí, konec
 - [ ] 4. Navíc: nekonečná noc, další hlášky, ikona na plochu
 
 ## Odchylky od zadání

@@ -21,7 +21,7 @@
         uvod: 'Když zavře, ještě nemusí být pryč.' },
       pondeli: { nadpis: 'Pondělí', zkratka: 'Po', vyhra: 'Přežil jsi pondělí.', dovetek: 'Zítra je svátek. Segra už tě má přečteného.', dal: 'Dál na svátek',
         uvod: 'Vypadl proud. Když ztichne, hlídej stín pod dveřmi.' },
-      svatek:  { nadpis: 'Svátek',  zkratka: 'Sv', vyhra: 'Přežil jsi svátek.',  dovetek: 'Segra si sedla vedle tebe a otevřela si pivo taky.', dal: null,
+      svatek:  { nadpis: 'Svátek',  zkratka: 'Sv', vyhra: 'Přežil jsi svátek.',  dovetek: 'Segra si otevřela plzeň taky. A jednu přinesla tobě.', dal: null,
         uvod: 'Dneska už ví, jak to děláš.' },
     },
 
@@ -40,6 +40,7 @@
       vycerpan: 'Došla ti Výdrž!',
       volani: '„Milane, co děláš?“',
     },
+    konec: { milane: '„Milane…“', milaneNahlas: 'Milane.', posun: '„Posuň se.“', posunNahlas: 'Posuň se.' },
     volaniNahlas: 'Milane, co děláš?',
 
     prace: {

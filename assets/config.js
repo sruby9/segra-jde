@@ -90,6 +90,7 @@
     sance: { dvere: 0.5, druhaStrana: 0.3 }, // jinak zajde do ložnice nebo koupelny
 
     nacapani: { ticho: 0.4, vysledekPo: 3.4, preskocitPo: 1.4 },
+    vypadekPo: 1.1,          // v noci bez proudu ještě chvíli svítí
     maxSnimek: 0.1,          // delší zásek hru zpomalí, neposkočí
   };
   g.CONFIG = CONFIG;

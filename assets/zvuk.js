@@ -138,6 +138,26 @@
     sumeni(hra, { f: 1100, f2: 420, q: 1.4, t: t + 0.5, nabeh: 0.25, hl: 0.4, doba: 1.1 });
   }
 
+  function cinknuti() {
+    if (!ctx) return;
+    const t = ted();
+    [2350, 3120, 4480].forEach((f, i) => ton(hra, { typ: 'triangle', f, f2: f * .97, t: t + i * .012, hl: .2 - i * .05, doba: .35 }));
+    ton(hra, { f: 420, f2: 300, t, hl: .3, doba: .07 });
+  }
+  function zuchnuti() { if (!ctx) return; ton(hra, { f: 120, f2: 48, hl: .8, doba: .2 }); sumeni(hra, { f: 600, hl: .4, doba: .08 }); }
+  function gol() { // hala vybuchne radostí
+    if (!ctx) return;
+    const t = ted();
+    sumeni(hra, { f: 700, f2: 1250, q: .7, t, nabeh: .35, hl: .5, doba: 2.6 });
+    [233, 294].forEach(f => ton(hra, { typ: 'sawtooth', f, t: t + .1, nabeh: .04, hl: .09, doba: .9 }));
+  }
+  function vypadekProudu() {
+    if (!ctx) return;
+    const t = ted();
+    sumeni(hra, { f: 2200, q: 2, t, hl: .7, doba: .04 });
+    ton(hra, { typ: 'sawtooth', f: 180, f2: 28, t, hl: .22, doba: .7 });
+  }
+
   /* ---------- pozadí: televize, hodiny, srdce ---------- */
   function spustPozadi(proud = true) {
     if (!ctx || smycky) return;
@@ -175,6 +195,7 @@
   function leknuti() {
     if (!ctx) return;
     const t = ted();
+    sumeni(vystup, { f: 3000, q: 2, t, hl: .8, doba: .03 }); // vypínač světla
     [311, 330, 467, 495, 740, 932].forEach(f => ton(vystup, { typ: 'sawtooth', f, f2: f * 0.94, t, hl: 0.15, doba: 0.75 }));
     ton(vystup, { f: 150, f2: 36, t, hl: 1, doba: 0.6 });
     sumeni(vystup, { filtr: 'highpass', f: 1500, t, hl: 0.55, doba: 0.22 });
@@ -220,7 +241,9 @@
 
   g.Zvuk = {
     odemkni, krok, klika, vrzani, plechovka, lok, vydech, spustPozadi, zastavPozadi, tikej,
-    umlc, obnov, leknuti, rekni, zastaveni, krknuti,
+    umlc, obnov, leknuti, rekni, cinknuti, zuchnuti, gol, vypadekProudu,
+    promluv: text => { if (ctx) mluv(text); },
+    zastaveni, krknuti,
     zavolej: text => { if (ctx) mluv(text, 0.3); }, // z dálky, potichu
     zmlkni,
     uspi: () => { if (ctx) ctx.suspend(); }, probud: () => { if (ctx) ctx.resume(); },
