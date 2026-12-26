@@ -14,7 +14,7 @@ Drž **PIVO** a pij, před otevřením dveří přepni na **DĚLÁM**. Na počí
 | `assets/scena.js` | kreslení |
 | `assets/hra.js` | ovládání a propojení |
 
-- **Hlas Lucinky:** hlavní hlášku přehrává `assets/hlaska.mp3`. Ostatní hlášky jsou zatím jen textem. Hlas telefonu (`speechSynthesis`) hra schválně nepoužívá: na iPhonu jí sebere zvuk.
+- **Hlas Lucinky:** hlavní hlášku přehrává `assets/hlaska.mp3`, ostatní hlášky při načapání čte český hlas telefonu. Když ho telefon nemá, zazní vždy hlavní. Během hry telefon nikdy nemluví: na iPhonu jí sebere zvuk a nebyly by slyšet kroky.
 - **Ladění:** `index.html?debug=1` ukáže mapu, polohu a stav Lucinky.
 - **Test férovosti:** `node --test test/ferovost.mjs`
 
@@ -35,4 +35,4 @@ Stará se o to `manifest.webmanifest`, `sw.js` a `assets/ikona-*.png`. V kódu s
 - Každá noc má 3 piva, obtížnost roste jen taktikou Lucinky.
 - V pátek ubývá Výdrž pomaleji (8/s místo 15/s), aby se nováček stihl rozkoukat.
 - Ve svátek si Lucinka všímá zvyků hráče (`hra.zvyky`) a volí finty proti nim. Pravidla férovosti platí dál.
-- Při načapání zazní vždy hlavní hláška, protože jen ta je namluvená. Střídání vrátí `CONFIG.hlavniHlaska: 0.5`.
+- „Milane, co děláš?“ a hlášky v závěru jsou jen textem.
