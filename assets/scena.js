@@ -320,7 +320,7 @@
 
   /* ---------- drobnosti, které pokoj oživí ---------- */
   function prazdne(n) { // zmačkané plechovky přibývají na stole
-    [[74, .8, 1.35], [326, .74, -1.25], [118, .93, -1.7]].slice(0, n).forEach(([x, k, u]) => {
+    [[74, .8, 1.35], [326, .74, -1.25], [118, .93, -1.7], [292, .9, 1.7], [60, .97, -1.2], [340, .95, 1.3], [150, .8, 1.5], [262, .82, -1.5]].slice(0, n).forEach(([x, k, u]) => {
       const y = lerp(R.stul.y, R.stul.y2, k); elipsa(c, x + 2, y + 7, 24, 5, '#1d101499');
       c.save(); c.translate(x, y - 4); c.rotate(u); c.transform(.36, .05, -.06, .3, 0, 0); obal(0); poly(c, [[-31, -6], [-13, 4], [-31, 16]], '#0f3d25'); poly(c, [[31, -30], [12, -20], [31, -8]], '#0f3d25'); c.restore();
     });

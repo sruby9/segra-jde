@@ -85,12 +85,12 @@
     }
 
     // Rychlost u dveří se přibrzdí tak, aby kroky zněly aspoň minKroky.
-    const keDverim = delka => Math.min(noc.rychlost, delka / (S.minKroky + 0.1));
+    const keDverim = delka => Math.min(tempo(), delka / (S.minKroky + 0.1));
 
     function hlasKrok() { const p = poloha(); hlas('krok', { x: p.x, y: p.y, stav: s.stav }); }
 
     function jdi(dt) {
-      const v = s.stav === 'BLIZI_SE' ? keDverim(s.delka) : noc.rychlost;
+      const v = s.stav === 'BLIZI_SE' ? keDverim(s.delka) : tempo();
       s.ujeto += v * dt;
       doKroku -= v * dt;
       if (doKroku <= 0 && s.ujeto < s.delka) { doKroku += S.delkaKroku; hlasKrok(); }
@@ -98,6 +98,10 @@
       s.uzel = s.do; s.z = s.do = null;
       return true;
     }
+
+    // 0..1: jak moc se nekonečná noc už rozjela; ostatní noci jedou naplno
+    const naplno = () => noc.narust ? Math.min(1, hra.vypito / noc.narust.piv) : 1;
+    const tempo = () => noc.narust ? noc.narust.rychlostOd + (noc.rychlost - noc.narust.rychlostOd) * naplno() : noc.rychlost;
 
     const klid = () => hra.cas - Math.max(konecKontroly, 0);
     const spechaKeDverim = () => s.podezreni || klid() > noc.nejdelsiKlid;
@@ -122,6 +126,7 @@
         f.ticho *= 0.4 + 1.6 * (1 - z.brzySchova);
         f.navrat *= 0.4 + 1.6 * z.brzyPije;
       }
+      if (noc.narust) for (const k in f) f[k] *= noc.narust.fintyOd + (1 - noc.narust.fintyOd) * naplno();
       if (spechaKeDverim() || planych >= F.nejvicPlanych) f.plany = 0;
       const sila = Math.max(1, (f.plany + f.navrat + f.ticho) / F.nejvicFint);
       let r = nahoda() * sila;

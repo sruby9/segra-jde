@@ -19,6 +19,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none;-web
 #noc{font:600 26px/1 "Grenze Gotisch",serif}
 #zasoba{display:flex;gap:6px;margin:0 auto 0 14px}
 #zasoba i{width:14px;height:23px;border-radius:4px;background:linear-gradient(#d9d4dd 3px,var(--obal) 3px 8px,#f6ecd2 8px 15px,var(--obal) 15px 20px,#8f8996 20px)}
+#zasoba b{font-size:20px;line-height:23px;margin-left:3px}
 #zasoba i.prazdna{opacity:.25}
 #pauzaTl{width:44px;height:44px;margin-right:-10px;background:none;display:flex;gap:5px;align-items:center;justify-content:center}
 #pauzaTl i{width:5px;height:18px;border-radius:2px;background:var(--svetlo)}
@@ -44,7 +45,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none;-web
 .akce.zve{outline:4px solid var(--svetlo);outline-offset:3px}
 
 /* vrstvy */
-#noci{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#noci{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 #noci button{min-height:54px;border-radius:14px;background:#2b2036;font-size:18px;font-weight:700;box-shadow:inset 0 0 0 2px #59456c}
 #noci button[aria-pressed=true]{background:var(--lampa);color:#2a1620;box-shadow:none}
 #noci button:disabled{opacity:.38;cursor:default}
@@ -61,7 +62,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none;-web
 [data-faze=uvod] :is(#lista,#ovladani,#napoveda),[data-faze=nacapani] :is(#lista,#ovladani,#napoveda),[data-faze=vysledek] :is(#lista,#ovladani,#napoveda),[data-faze=vyhra] :is(#lista,#ovladani,#napoveda){display:none}
 #uvod{background:linear-gradient(#0c0912 20%,#0c091200 36%,#0c091200 48%,#0c0912f2 70%)}
 #uvod h1{white-space:nowrap}
-#uvod h1,#vyhra h2{font:700 min(13vh,24cqw,104px)/.86 "Grenze Gotisch",serif;text-align:center}
+#uvod h1,#vyhra h2{font:700 min(13vh,20cqw,104px)/.9 "Grenze Gotisch",serif;text-align:center}
 #podtitul,#dovetek{text-align:center;font-size:18px;margin-top:12px}
 #sluchatka{font-size:16px}
 #klavesy{display:none;font-size:15px;opacity:.8}
@@ -95,3 +96,4 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none;-web
 #ladeni[hidden]{display:none}
 #ladeni button{pointer-events:auto;min-height:32px;padding:4px 10px;background:#444}
 @media(prefers-reduced-motion:reduce){#hlaska,#vyhra{animation:none!important}.akce{transition:none}}
+@media(max-height:700px){#vysledek{background:linear-gradient(#24101900 32%,#241019 47%)}}

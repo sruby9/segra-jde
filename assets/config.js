@@ -82,13 +82,21 @@
       },
       {
         id: 'svatek', piva: 3, rychlost: 2, prodleva: [0.2, 1], nejdelsiKlid: 11,
-        krknuti: true, proud: true, finty: { ticho: 0.25, navrat: 0.25, plany: 0.25 }, volani: 0.4, ucise: true,
+        krknuti: true, proud: true, finty: { ticho: 0.25, navrat: 0.25, plany: 0.25 }, volani: 0.4, ucise: true, finale: true,
+      },
+      {
+        // rychlost a finty rostou s vypitými pivy až na plnou hodnotu
+        id: 'nekonecna', piva: Infinity, rychlost: 2.3, prodleva: [0.2, 1], nejdelsiKlid: 11,
+        krknuti: true, proud: true, finty: { ticho: 0.3, navrat: 0.3, plany: 0.3 }, volani: 0.4, ucise: true,
+        narust: { piv: 8, rychlostOd: 1.5, fintyOd: 0.3 },
+        vypadky: { cyklus: 5, tma: 2 }, // z každých pěti piv se poslední dvě pijí potmě
       },
     ],
     start: ['loznice', 'kuchyn'],     // náhodně, ať chodí z obou stran
     prvniProdleva: 2,                 // klid na začátku noci
     sance: { dvere: 0.5, druhaStrana: 0.3 }, // jinak zajde do ložnice nebo koupelny
 
+    hlavniHlaska: 0.5,       // podíl hlavní hlášky; úplně první načapání ji má vždy
     nacapani: { ticho: 0.4, vysledekPo: 3.4, preskocitPo: 1.4 },
     vypadekPo: 1.1,          // v noci bez proudu ještě chvíli svítí
     maxSnimek: 0.1,          // delší zásek hru zpomalí, neposkočí

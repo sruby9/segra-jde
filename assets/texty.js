@@ -1,7 +1,7 @@
 /* Všechny texty hry. */
 (function (g) {
   g.TEXTY = {
-    nazev: 'Segra jde',
+    nazev: 'Lucinka jde',
     podtitul: 'Dopij. A nenech se načapat.',
     start: 'Lehnout na gauč',
     sluchatka: 'Nasaď si sluchátka. Uslyšíš, odkud jde.',
@@ -14,15 +14,16 @@
     zpet: 'Výběr noci',
 
     noci: {
-      patek:   { nadpis: 'Pátek',   zkratka: 'Pá', vyhra: 'Přežil jsi pátek.',   dovetek: 'Zítra je sobota. Segra má volno.', dal: 'Dál na sobotu' },
-      sobota:  { nadpis: 'Sobota',  zkratka: 'So', vyhra: 'Přežil jsi sobotu.',  dovetek: 'Zítra je neděle. Segra má podezření.', dal: 'Dál na neděli',
+      patek:   { nadpis: 'Pátek',   zkratka: 'Pá', vyhra: 'Přežil jsi pátek.',   dovetek: 'Zítra je sobota. Lucinka má volno.', dal: 'Dál na sobotu' },
+      sobota:  { nadpis: 'Sobota',  zkratka: 'So', vyhra: 'Přežil jsi sobotu.',  dovetek: 'Zítra je neděle. Lucinka má podezření.', dal: 'Dál na neděli',
         uvod: 'Nepij dlouho v kuse, krkneš si. A ne vždycky otevře.' },
       nedele:  { nadpis: 'Neděle',  zkratka: 'Ne', vyhra: 'Přežil jsi neděli.',  dovetek: 'Zítra je pondělí. Hlásí bouřku.', dal: 'Dál na pondělí',
         uvod: 'Když zavře, ještě nemusí být pryč.' },
-      pondeli: { nadpis: 'Pondělí', zkratka: 'Po', vyhra: 'Přežil jsi pondělí.', dovetek: 'Zítra je svátek. Segra už tě má přečteného.', dal: 'Dál na svátek',
+      pondeli: { nadpis: 'Pondělí', zkratka: 'Po', vyhra: 'Přežil jsi pondělí.', dovetek: 'Zítra je svátek. Lucinka už tě má přečteného.', dal: 'Dál na svátek',
         uvod: 'Vypadl proud. Když ztichne, hlídej stín pod dveřmi.' },
-      svatek:  { nadpis: 'Svátek',  zkratka: 'Sv', vyhra: 'Přežil jsi svátek.',  dovetek: 'Segra si otevřela plzeň taky. A jednu přinesla tobě.', dal: null,
+      svatek:  { nadpis: 'Svátek',  zkratka: 'Sv', vyhra: 'Přežil jsi svátek.',  dovetek: 'Lucinka si otevřela plzeň taky. A jednu přinesla tobě.', dal: 'Dál na nekonečnou noc',
         uvod: 'Dneska už ví, jak to děláš.' },
+      nekonecna: { nadpis: 'Nekonečná noc', zkratka: '∞', uvod: 'Pij, dokud tě nechytí.' },
     },
 
     napoveda: {
@@ -38,6 +39,8 @@
     udalosti: {
       krknuti: 'Krk! To slyšela',
       vycerpan: 'Došla ti Výdrž!',
+      tma: 'Zase vypadl proud',
+      svetlo: 'Proud je zpátky',
       volani: '„Milane, co děláš?“',
     },
     konec: { milane: '„Milane…“', milaneNahlas: 'Milane.', posun: '„Posuň se.“', posunNahlas: 'Posuň se.' },
@@ -51,9 +54,18 @@
     },
 
     hlavniHlaska: 'Milane, neválej se tu jak starej fotr!',
+    dalsiHlasky: [
+      'To je dneska kolikátý, Milane?',
+      'Ten gauč už má tvůj tvar!',
+      'Jasně. A nádobí se umyje samo, že jo?',
+      'Já se otočím na pět minut!',
+    ],
 
     vysledek: {
       zbyvalo: 'Zbývalo',
+      vypito: 'Vypito',
+      rekord: 'Rekord',
+      novyRekord: 'Nový rekord!',
       vydrzel: 'Vydržel jsi',
       trest: 'Trest',
       znovu: 'Ještě jednou',
@@ -79,6 +91,7 @@
     },
     pauza: { nadpis: 'Pauza', text: 'Pokračuješ, jakmile podržíš jedno z tlačítek.' },
     zasoba: 'Zbývá plechovek: {n}',
+    vypitoPlechovek: 'Vypito: {n}',
     pauzaTlacitko: 'Pozastavit hru',
   };
 })(globalThis);
