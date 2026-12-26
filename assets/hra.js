@@ -50,6 +50,7 @@
   $('vlnka').checked = vlnky;
   $('pauzaTl').setAttribute('aria-label', T.pauzaTlacitko);
   Scena.nastavNapoj(CONFIG.napoj);
+  koren.style.setProperty('--obal', CONFIG.napoj.barvaObalu);
 
   function ukazNoci() {
     $('noci').replaceChildren(...CONFIG.noci.map((n, i) => {

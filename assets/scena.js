@@ -197,7 +197,7 @@
       c.restore();
     }
   }
-  function obal(vyskaPlna) { // nápoj ve velikosti 60×112, střed v nule
+  function obal(vyskaPlna, etiketaY = 0) { // nápoj ve velikosti 60×112, střed v nule
     if (napoj.obal === 'lahev') {
       c.beginPath(); c.moveTo(-9, -72); c.lineTo(9, -72); c.lineTo(10, -44); c.quadraticCurveTo(26, -28, 26, -10); c.lineTo(26, 52); c.quadraticCurveTo(26, 58, 20, 58); c.lineTo(-20, 58); c.quadraticCurveTo(-26, 58, -26, 52); c.lineTo(-26, -10); c.quadraticCurveTo(-26, -28, -10, -44); c.closePath();
       c.fillStyle = napoj.barvaObalu; c.fill(); c.save(); c.clip(); c.fillStyle = napoj.barva; c.globalAlpha = .7; c.fillRect(-30, 58 - 105 * vyskaPlna, 60, 130); c.restore();
@@ -205,8 +205,10 @@
       rr(c, -30, -52, 60, 106, 8, napoj.barvaObalu); rr(c, -26, -58, 52, 10, 4, '#b9b3bd'); elipsa(c, 0, -57, 25, 4.5, '#dcd8df'); elipsa(c, 0, -57, 9, 2.4, '#3a3440'); rr(c, -25, 51, 50, 7, 3, '#8f8996');
       c.fillStyle = '#ffffff38'; c.fillRect(-23, -48, 7, 98); c.fillStyle = '#00000033'; c.fillRect(15, -48, 15, 98);
     }
+    c.save(); c.translate(0, etiketaY);
     rr(c, napoj.obal === 'lahev' ? -26 : -30, -18, napoj.obal === 'lahev' ? 52 : 60, 40, 0, napoj.barvaEtikety);
-    c.fillStyle = '#5b2a20'; c.textAlign = 'center'; c.font = '700 23px "Grenze Gotisch", serif'; c.fillText(napoj.nazev[0].toUpperCase() + napoj.nazev.slice(1), 0, 10); c.textAlign = 'left';
+    const sl = napoj.obal === 'lahev' ? 26 : 30; c.fillStyle = napoj.barvaLinky; c.fillRect(-sl, -21, sl * 2, 3); c.fillRect(-sl, 22, sl * 2, 3); // zlaté linky
+    c.fillStyle = napoj.barvaPisma; c.textAlign = 'center'; c.font = '700 23px "Grenze Gotisch", serif'; c.fillText(napoj.etiketa, 0, 10); c.restore(); c.textAlign = 'left';
   }
   function paze(x, y, u) { // předloktí z rohu dolů: x,y = zápěstí, u = směr
     c.save(); c.translate(x, y); c.rotate(u);
@@ -222,7 +224,7 @@
     const y = lerp(H + 130, H * .665, hladce(k)), hlt = Math.sin(t * 11.4) * 1.6 * k, u = lerp(.1, -.42, hladce(k)) + hlt * .012;
     c.save(); c.translate(268, y + hlt); c.rotate(u);
     c.save(); c.rotate(-.12); paze(34, 42, -.32); c.restore();
-    c.save(); c.scale(1.18, 1.18); obal(zbyva); c.restore();
+    c.save(); c.scale(1.18, 1.18); obal(zbyva, napoj.obal === 'lahev' ? 0 : -30); c.restore();
     for (let i = 0; i < 4; i++) rr(c, -40, -22 + i * 16, 62 - (i % 2) * 5, 15, 7.5, i % 2 ? '#cf8f6e' : B.kuze); // prsty kolem
     rr(c, 26, -34, 17, 70, 8, B.kuzeTma); c.restore();
   }

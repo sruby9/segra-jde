@@ -5,10 +5,13 @@
       nazev: 'pivo',        // 1. pád
       genitiv: 'piva',      // „zbývalo 1,4 piva“
       tlacitko: 'PIVO',
+      etiketa: 'Plzeň',     // nápis na obalu
       obal: 'plechovka',    // 'plechovka' | 'lahev'
       barva: '#e9a93a',     // tekutina
-      barvaObalu: '#c9772b',
-      barvaEtikety: '#f3e2bd',
+      barvaObalu: '#1f7043',
+      barvaEtikety: '#f6ecd2',
+      barvaPisma: '#17502f',
+      barvaLinky: '#d9a63a',
     },
 
     vypitiPiva: 12,         // držení na jedno pivo
