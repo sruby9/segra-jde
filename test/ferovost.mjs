@@ -95,6 +95,19 @@ vsechnyNoci('férovost na 1 000 kontrolách', noc => {
   console.log(`  ${noc.id}: ${JSON.stringify(finty)}`);
 });
 
+vsechnyNoci('volání nikdy nepřekryje kroky ani kliku', noc => {
+  let volani = 0; const nocí = 100;
+  for (let i = 0; i < nocí; i++) {
+    const u = hrajNoc(noc.piva === Infinity ? { ...noc, piva: 5 } : noc, zrno(i), naKliku).udalosti;
+    for (const v of u.filter(x => x.typ === 'volani')) {
+      volani++;
+      assert.ok(!u.some(x => ['krok', 'klika', 'otevreni'].includes(x.typ) && x.cas > v.cas && x.cas < v.cas + F.volaniTrva - E));
+    }
+  }
+  console.log(`  ${noc.id}: volá průměrně ${(volani / nocí).toFixed(1)}× za noc`);
+  assert.ok(volani / nocí > 0.8);
+});
+
 vsechnyNoci('jedno tlačítko nestačí', noc => {
   for (let i = 0; i < 200; i++) for (const co of ['pivo', null, 'delam']) {
     const r = zrno(i), hra = vytvorHru(CONFIG, noc, r);
@@ -180,5 +193,5 @@ test('nekonečná noc: s pivy přituhuje', () => {
 test('hlavní hláška má přesné znění a každá noc má texty', () => {
   assert.equal(TEXTY.hlavniHlaska, 'Milane, neválej se tu jak starej fotr!');
   for (const n of CONFIG.noci) assert.ok(TEXTY.noci[n.id]?.nadpis && (n.piva === Infinity || TEXTY.noci[n.id].vyhra), n.id);
-  assert.equal(TEXTY.dalsiHlasky.length, 4);
+  assert.equal(TEXTY.volani.length, 5);
 });
