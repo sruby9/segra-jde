@@ -14,7 +14,7 @@ Drž **PIVO** a pij, před otevřením dveří přepni na **DĚLÁM**. Na počí
 | `assets/scena.js` | kreslení |
 | `assets/hra.js` | ovládání a propojení |
 
-- **Hlas Lucinky:** hlavní hlášku přehrává `assets/hlaska.mp3`. Když soubor chybí, mluví český hlas telefonu, a když chybí i ten, zůstane jen text.
+- **Hlas Lucinky:** hlavní hlášku přehrává `assets/hlaska.mp3`. Ostatní hlášky jsou zatím jen textem. Hlas telefonu (`speechSynthesis`) hra schválně nepoužívá: na iPhonu jí sebere zvuk.
 - **Ladění:** `index.html?debug=1` ukáže mapu, polohu a stav Lucinky.
 - **Test férovosti:** `node --test test/ferovost.mjs`
 
